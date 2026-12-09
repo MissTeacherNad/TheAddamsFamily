@@ -65,10 +65,11 @@ footer{text-align:center;color:var(--muted);font-size:.86rem;padding:1.35rem 0}
 .genitive{color:#6b4309;background:#fff0c7}
 .verb{color:#9a3340;background:#fbe8eb}
 .rule-content mark{padding:.06em .23em;border-radius:.25em;font-weight:750}
-.cross{max-width:31rem;margin:.75rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.45rem;text-align:center}
+.cross{max-width:31rem;margin:.75rem 0;display:grid;grid-template-columns:1fr minmax(2.4rem,.36fr) 1fr;gap:.45rem;text-align:center}
 .cross mark{display:flex;align-items:center;justify-content:center;min-height:2.55rem}
+.cross .from-person{grid-column:3}
 .cross-arrows{grid-column:1/-1;position:relative;height:3.2rem}
-.cross-arrows span{position:absolute;left:25%;right:25%;top:50%;height:2px;background:currentColor;font-size:0}
+.cross-arrows span{position:absolute;left:19%;right:19%;top:50%;height:2px;background:currentColor;font-size:0}
 .cross-arrows span::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
 .cross-arrows span:first-child{color:#1a6148;transform:rotate(10deg)}
 .cross-arrows span:last-child{color:#482777;transform:rotate(170deg)}
@@ -104,12 +105,12 @@ footer{text-align:center;color:var(--muted);font-size:.86rem;padding:1.35rem 0}
 <nav class="topic-grid" aria-label="Entraînements par notion">
 <button type="button" data-topic="gen"><strong>Le génitif</strong><span>Exprime les liens de parenté et distingue les deux emplois de ’s.</span></button>
 <button type="button" data-topic="be"><strong lang="en">To be</strong><span>Choisis am, is ou are. Entraîne-toi à la négation et aux formes courtes.</span></button>
-<button type="button" data-topic="pronouns"><strong>Les pronoms sujets</strong><span>Remplace le sujet en gras et réécris la phrase.</span></button>
+<button type="button" data-topic="pronouns"><strong>Les pronoms personnels sujets</strong><span>Réécris la phrase en remplaçant le sujet en gras par un pronom personnel sujet.</span></button>
 </nav>
 </section>
 <section aria-labelledby="challenge-title">
 <h2 id="challenge-title">Tout réviser ensemble</h2>
-<button class="challenge" type="button" data-topic="mix"><strong>Le défi Addams</strong><span>Utilise un pronom sujet, le verbe be et le génitif dans la même phrase.</span></button>
+<button class="challenge" type="button" data-topic="mix"><strong>Le défi Addams</strong><span>Utilise un pronom personnel sujet, le verbe be et le génitif dans la même phrase.</span></button>
 </section>
 </div>
 <section id="activity" aria-labelledby="title" hidden>
@@ -146,9 +147,7 @@ const topics = {
       ["le frère de Wednesday", ["Wednesday’s brother"], "Commence par Wednesday."],
       ["la mère de Pugsley", ["Pugsley’s mother"], "Place ’s après Pugsley."],
       ["la sœur d’Ophélia", ["Ophelia’s sister", "Ophélia’s sister"], "Le prénom passe avant le mot sister."],
-      ["les enfants de Gomez et Morticia", ["Gomez and Morticia’s children"], "Les deux ont les mêmes enfants. Place ’s après le dernier prénom."],
-      ["Wednesday<b>’s</b> Pugsley’s sister.", ["is"], "Lis la phrase en remplaçant le premier ’s par is.", ["is", "génitif"]],
-      ["Wednesday’s Pugsley<b>’s</b> sister.", ["génitif"], "Ce ’s relie Pugsley au mot sister.", ["is", "génitif"]]
+      ["les enfants de Gomez et Morticia", ["Gomez and Morticia’s children"], "Les deux ont les mêmes enfants. Place ’s après le dernier prénom."]
     ]
   },
   be: {
@@ -163,8 +162,8 @@ const topics = {
     ]
   },
   pronouns: {
-    title: "Remplace le sujet",
-    instruction: "Réécris la phrase entière en remplaçant seulement le sujet en gras.",
+    title: "Les pronoms personnels sujets",
+    instruction: "Réécris la phrase entière en remplaçant seulement le sujet en gras par un pronom personnel sujet.",
     items: [
       ["<b>Wednesday</b> is Morticia’s daughter.", ["She is Morticia’s daughter."], "Wednesday correspond à elle."],
       ["<b>Pugsley</b> is Uncle Fester’s nephew.", ["He is Uncle Fester’s nephew."], "Pugsley correspond à il."],
@@ -175,12 +174,14 @@ const topics = {
   },
   mix: {
     title: "Le défi Addams",
-    instruction: "Traduis en anglais. Commence ta phrase par un pronom sujet.",
+    instruction: "Traduis en anglais. Commence ta phrase par un pronom personnel sujet.",
     items: [
       ["Pugsley est le frère de Wednesday.", ["He is Wednesday’s brother.", "He’s Wednesday’s brother."], "Il donne he. Puis écris Wednesday avant brother."],
       ["Gomez et Morticia sont les parents de Wednesday.", ["They are Wednesday’s parents.", "They’re Wednesday’s parents."], "Le groupe sujet donne they. Place ’s après Wednesday."],
       ["Wednesday n’est pas la cousine de Pugsley.", ["She is not Pugsley’s cousin.", "She isn’t Pugsley’s cousin.", "She’s not Pugsley’s cousin."], "Commence par she. Pense à is not et à Pugsley’s."],
-      ["Wednesday et Pugsley ne sont pas les enfants d’Ophélia.", ["They are not Ophelia’s children.", "They aren’t Ophelia’s children.", "They’re not Ophelia’s children.", "They are not Ophélia’s children.", "They aren’t Ophélia’s children.", "They’re not Ophélia’s children."], "Commence par they. Children signifie enfants."]
+      ["Wednesday et Pugsley ne sont pas les enfants d’Ophélia.", ["They are not Ophelia’s children.", "They aren’t Ophelia’s children.", "They’re not Ophelia’s children.", "They are not Ophélia’s children.", "They aren’t Ophélia’s children.", "They’re not Ophélia’s children."], "Commence par they. Children signifie enfants."],
+      ["Wednesday<b>’s</b> Pugsley’s sister.", ["is"], "Lis la phrase en remplaçant le premier ’s par is.", ["is", "génitif"]],
+      ["Wednesday’s Pugsley<b>’s</b> sister.", ["génitif"], "Ce ’s relie Pugsley au mot sister.", ["is", "génitif"]]
     ]
   }
 };
@@ -189,13 +190,12 @@ const topics = {
 const lessons = {
   gen: `<p><strong>Le chassé-croisé.</strong> En français, le lien vient avant le prénom. En anglais, le prénom passe devant et prend <mark class="genitive">’s</mark>.</p>
     <div class="cross" aria-label="Le frère de Wednesday devient Wednesday’s brother">
-      <mark class="kin">le frère</mark><mark class="person">de Wednesday</mark>
+      <mark class="kin">le frère</mark><mark class="person from-person">de Wednesday</mark>
       <div class="cross-arrows" aria-hidden="true"><span>↘</span><span>↙</span></div>
-      <mark class="person" lang="en"><span>Wednesday<span class="genitive">’s</span></span></mark><mark class="kin" lang="en">brother</mark>
+      <mark class="person" lang="en">Wednesday</mark><mark class="genitive" aria-label="Marque du génitif">’s</mark><mark class="kin" lang="en">brother</mark>
     </div>
-    <p>Pour un lien commun à deux personnes, ajoute <mark class="genitive">’s</mark> au dernier prénom. <span lang="en">Gomez and Morticia<mark class="genitive">’s</mark> children.</span></p>
-    <p><strong>Les deux ’s dans une même phrase.</strong> <span lang="en">He<mark class="verb">’s</mark> Wednesday<mark class="genitive">’s</mark> brother.</span></p>
-    <p><span lang="en">He<mark class="verb">’s</mark></span> signifie <span lang="en">He is</span>. Dans <span lang="en">Wednesday<mark class="genitive">’s</mark> brother</span>, <strong>’s</strong> indique de qui il est le frère.</p>`,
+    <p>En anglais, écris <mark class="person">le prénom</mark> + <mark class="genitive">’s</mark> + <mark class="kin">le lien de parenté</mark>. Accroche <strong>’s</strong> au prénom quand tu écris <strong lang="en">Wednesday’s brother</strong>.</p>
+    <p>Pour un lien commun à deux personnes, ajoute <mark class="genitive">’s</mark> au dernier prénom. <span lang="en">Gomez and Morticia<mark class="genitive">’s</mark> children.</span></p>`,
   be: `<p><strong>Affirmation</strong> · sujet + <mark class="verb">be conjugué</mark> + complément.</p>
     <p><strong>Négation</strong> · sujet + <mark class="verb">be conjugué</mark> + <mark class="negative">not</mark> + complément.</p>
     <div class="table-wrap" role="region" aria-label="Tableau de to be" tabindex="0"><table class="rule-table be-table">
@@ -210,7 +210,7 @@ const lessons = {
     <thead><tr><th scope="col">English</th><th scope="col">Français</th><th scope="col">Qui ou quoi ?</th></tr></thead>
     <tbody><tr><th scope="row" lang="en">I</th><td>je</td><td>La personne qui parle</td></tr><tr><th scope="row" lang="en">You</th><td>tu / vous</td><td>La ou les personnes à qui tu parles</td></tr><tr><th scope="row" lang="en">He</th><td>il</td><td>Pugsley</td></tr><tr><th scope="row" lang="en">She</th><td>elle</td><td>Wednesday</td></tr><tr><th scope="row" lang="en">It</th><td>il / elle</td><td>The house (un objet, un lieu ou souvent un animal)</td></tr><tr><th scope="row" lang="en">We</th><td>nous</td><td>Pugsley and I</td></tr><tr><th scope="row" lang="en">They</th><td>ils / elles</td><td>Gomez and Morticia</td></tr></tbody></table></div>
     <p lang="en"><mark class="subject">Gomez and Morticia</mark> are husband and wife. → <mark class="subject">They</mark> are husband and wife.</p>`,
-  mix: `<p><strong>1.</strong> Remplace le sujet par le bon <mark class="subject">pronom</mark>. <strong>2.</strong> Choisis la forme de <mark class="verb">be</mark> et ajoute <mark class="negative">not</mark> si nécessaire. <strong>3.</strong> Construis le lien de parenté avec <mark class="genitive">’s</mark>.</p>
+  mix: `<p><strong>1.</strong> Remplace le sujet par le bon <mark class="subject">pronom personnel sujet</mark>. <strong>2.</strong> Choisis la forme de <mark class="verb">be</mark> et ajoute <mark class="negative">not</mark> si nécessaire. <strong>3.</strong> Construis le lien de parenté avec <mark class="genitive">’s</mark>.</p>
     <p lang="en"><mark class="subject">She</mark> <mark class="verb">is</mark> <mark class="negative">not</mark> Gomez<mark class="genitive">’s</mark> sister.</p>`
 };
 
