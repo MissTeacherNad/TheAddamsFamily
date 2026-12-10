@@ -35,7 +35,7 @@ button{color:var(--purple);background:#fff;padding:.55rem .95rem;font-weight:700
 .topic-grid span,.challenge span{color:var(--muted);font-weight:400;line-height:1.45}
 .challenge{background:linear-gradient(105deg,#f5edf7,#fff8e8);margin-top:.8rem}
 #choose-topic{margin-bottom:1rem}
-#restart{margin-top:.7rem}
+
 button[type=submit],#next{background:var(--purple);border-color:var(--purple);color:white}
 :focus-visible{outline:3px solid #9363b0;outline-offset:3px}
 details{border-left:3px solid #ab88bb;padding:.55rem .85rem;background:var(--soft);border-radius:0 .6rem .6rem 0}
@@ -85,6 +85,10 @@ footer{text-align:center;color:var(--muted);font-size:.86rem;padding:1.35rem 0}
 #feedback[data-result]:not([data-result=""]){padding:.55rem .75rem;border-radius:.55rem}
 #feedback[data-result=retry]{background:#faf0f1}
 #feedback[data-result=correct]{background:#e8f5ed}
+.series-setup label{text-align:left;background:none;border:0;padding:0;margin:1rem 0 .45rem;font-size:1rem}
+.series-setup .answer-row{align-items:center}
+#series-size{width:min(100%,17rem)}
+#start-series{background:var(--purple);color:white;border-color:var(--purple)}
 </style>
 <main>
 <header>
@@ -117,9 +121,13 @@ footer{text-align:center;color:var(--muted);font-size:.86rem;padding:1.35rem 0}
 <button type="button" id="choose-topic">← Choisir une autre activité</button>
 <h2 id="title" tabindex="-1"></h2>
 <details><summary>Revoir la règle</summary><div id="rule" class="rule-content"></div></details>
-<p id="progress"></p>
-<progress id="activity-progress" aria-label="Progression dans la série"></progress>
-<form>
+<div id="series-setup" class="series-setup">
+<label for="series-size">Combien d’exercices veux-tu faire ?</label>
+<div class="answer-row"><select id="series-size"></select><button type="button" id="start-series">Lancer la série</button></div>
+</div>
+<p id="progress" aria-live="polite"></p>
+<progress id="activity-progress" aria-label="Progression dans la série" hidden></progress>
+<form hidden>
 <label for="answer" id="prompt"></label>
 <div class="answer-row"><div id="field"></div><button type="submit">Vérifier</button></div>
 <div class="actions">
@@ -129,7 +137,6 @@ footer{text-align:center;color:var(--muted);font-size:.86rem;padding:1.35rem 0}
 </div>
 <p id="feedback" role="status"></p>
 </form>
-<button type="button" id="restart" hidden>Recommencer</button>
 </section>
 <footer>The Addams Family · English 6e · <strong>Miss Yahia 2026/2027</strong></footer>
 </main>
@@ -187,6 +194,115 @@ const topics = {
 };
 
 
+const familyLinks = [
+  ["le père de Wednesday", "Wednesday’s father"],
+  ["la fille de Morticia", "Morticia’s daughter"],
+  ["le fils de Gomez", "Gomez’s son"],
+  ["la sœur de Pugsley", "Pugsley’s sister"],
+  ["la femme de Gomez", "Gomez’s wife"],
+  ["le mari de Morticia", "Morticia’s husband"],
+  ["le frère de Gomez", "Gomez’s brother"],
+  ["le neveu d’oncle Fétide", "Uncle Fester’s nephew", "Fester’s nephew"],
+  ["la nièce d’oncle Fétide", "Uncle Fester’s niece", "Fester’s niece"],
+  ["la tante de Wednesday", "Wednesday’s aunt"],
+  ["la grand-mère de Pugsley", "Pugsley’s grandmother", "Pugsley’s grandma"],
+  ["les parents de Wednesday", "Wednesday’s parents"],
+  ["la mère de Gomez", "Gomez’s mother"],
+  ["la mère de Morticia", "Morticia’s mother"],
+  ["les enfants de Morticia et Gomez", "Morticia and Gomez’s children"],
+  ["le père de Pugsley", "Pugsley’s father"],
+  ["le fils d’Eudora", "Eudora’s son"],
+  ["la petite-fille d’Eudora", "Eudora’s granddaughter"],
+  ["le petit-fils d’Eudora", "Eudora’s grandson"],
+  ["les petits-enfants d’Eudora", "Eudora’s grandchildren"]
+];
+for (const [phrase, ...answers] of familyLinks) {
+  topics.gen.items.push([phrase, answers, "Écris d’abord de qui on parle, puis ’s, puis le mot de parenté."]);
+}
+
+const fillBe = [
+  ["I", "am", "Pugsley."], ["I", "am", "Morticia."], ["You", "are", "Gomez."],
+  ["He", "is", "Wednesday’s brother."], ["She", "is", "Pugsley’s sister."],
+  ["It", "is", "the Addams family home."], ["We", "are", "brother and sister."],
+  ["They", "are", "Wednesday’s parents."], ["Uncle Fester", "is", "Gomez’s brother."],
+  ["Wednesday and Pugsley", "are", "Morticia’s children."],
+  ["Eudora", "is", "Gomez’s mother."], ["The house", "is", "dark."]
+];
+for (const [subject, verb, end] of fillBe) {
+  topics.be.items.push([`${subject} ___ ${end}`, [verb], `Repère le sujet « ${subject} » et choisis ${verb}.`, null, "Complète avec am, is ou are."]);
+}
+
+const negatives = [
+  ["I", "am", "Wednesday’s cousin.", "I’m not"],
+  ["You", "are", "Pugsley’s uncle.", "You’re not", "You aren’t"],
+  ["He", "is", "Gomez’s son.", "He’s not", "He isn’t"],
+  ["She", "is", "Pugsley’s aunt.", "She’s not", "She isn’t"],
+  ["It", "is", "a school.", "It’s not", "It isn’t"],
+  ["We", "are", "cousins.", "We’re not", "We aren’t"],
+  ["They", "are", "Fester’s parents.", "They’re not", "They aren’t"],
+  ["Wednesday", "is", "Morticia’s sister.", "Wednesday’s not", "Wednesday isn’t"],
+  ["Morticia and Gomez", "are", "Ophelia’s children.", "Morticia and Gomez aren’t"]
+];
+for (const [subject, verb, end, ...shortForms] of negatives) {
+  const versions = [`${subject} ${verb} not`, ...shortForms];
+  topics.be.items.push([`${subject} ${verb} ${end}`, versions.map(form => form + " " + end), `Garde le sujet et place not après ${verb}.`, null, "Mets à la forme négative."]);
+}
+
+const shortBe = [
+  ["I am", "I’m", "Gomez."], ["You are", "You’re", "Morticia."],
+  ["He is", "He’s", "Wednesday’s father."], ["She is", "She’s", "Gomez’s wife."],
+  ["It is", "It’s", "the family home."], ["They are", "They’re", "brother and sister."]
+];
+for (const [long, short, end] of shortBe) {
+  topics.be.items.push([long + " " + end, [short + " " + end], `Rassemble « ${long} » en un seul mot avec une apostrophe.`, null, "Réécris avec la forme courte de be."]);
+}
+
+const subjects = [
+  ["Gomez", "He", "is Pugsley’s father."],
+  ["Morticia", "She", "is Wednesday’s mother."],
+  ["Uncle Fester", "He", "is Gomez’s brother."],
+  ["Ophelia", "She", "is Morticia’s sister."],
+  ["Eudora", "She", "is Gomez’s mother."],
+  ["Pugsley", "He", "is Wednesday’s brother."],
+  ["Gomez", "He", "is not Wednesday’s uncle."],
+  ["Wednesday", "She", "is not Pugsley’s cousin."],
+  ["Uncle Fester", "He", "is not Pugsley’s brother."],
+  ["Pugsley and Wednesday", "They", "are Morticia’s children."],
+  ["Gomez and Fester", "They", "are brothers."],
+  ["Morticia and Ophelia", "They", "are sisters."],
+  ["Wednesday and Pugsley", "They", "are not cousins."],
+  ["Wednesday and I", "We", "are in the house."],
+  ["Gomez and I", "We", "are brothers."],
+  ["Morticia and I", "We", "are sisters."],
+  ["The family photo", "It", "is on the wall."],
+  ["The door", "It", "is open."],
+  ["The windows", "They", "are closed."],
+  ["The family portraits", "They", "are in the house."]
+];
+for (const [subject, pronoun, end] of subjects) {
+  topics.pronouns.items.push([`<b>${subject}</b> ${end}`, [`${pronoun} ${end}`], `Le groupe en gras se remplace par « ${pronoun.toLowerCase()} ». Conserve le reste de la phrase.`]);
+}
+
+const challengePhrases = [
+  ["Gomez est le père de Pugsley.", "He is", "He’s", "Pugsley’s father."],
+  ["Morticia est la mère de Wednesday.", "She is", "She’s", "Wednesday’s mother."],
+  ["Fester est le frère de Gomez.", "He is", "He’s", "Gomez’s brother."],
+  ["Ophélia est la sœur de Morticia.", "She is", "She’s", "Morticia’s sister."],
+  ["Wednesday est la fille de Gomez.", "She is", "She’s", "Gomez’s daughter."],
+  ["Pugsley est le fils de Morticia.", "He is", "He’s", "Morticia’s son."],
+  ["Wednesday et Pugsley sont les enfants de Morticia.", "They are", "They’re", "Morticia’s children."],
+  ["Wednesday et Pugsley sont les petits-enfants d’Eudora.", "They are", "They’re", "Eudora’s grandchildren."],
+  ["Gomez n’est pas le frère de Morticia.", "He is not", "He isn’t", "Morticia’s brother.", "He’s not"],
+  ["Pugsley n’est pas le frère de Fester.", "He is not", "He isn’t", "Fester’s brother.", "He’s not"],
+  ["Morticia n’est pas la tante de Wednesday.", "She is not", "She isn’t", "Wednesday’s aunt.", "She’s not"],
+  ["Gomez et Morticia ne sont pas les enfants d’Eudora.", "They are not", "They aren’t", "Eudora’s children.", "They’re not"]
+];
+for (const [phrase, long, short, end, alternate] of challengePhrases) {
+  const answers = [long, short];
+  if (alternate) answers.push(alternate);
+  topics.mix.items.push([phrase, answers.map(form => form + " " + end), "Remplace le sujet par son pronom, puis vérifie la forme de be et le lien de parenté."]);
+}
+
 const lessons = {
   gen: `<p><strong>Le chassé-croisé.</strong> En français, on dit <strong>le frère <mark class="genitive">de</mark> Wednesday</strong>. En anglais, <mark class="genitive">de</mark> devient <mark class="genitive">’s</mark> et le prénom passe devant.</p>
     <div class="cross" aria-label="Le frère de Wednesday devient Wednesday’s brother">
@@ -218,9 +334,66 @@ const byId = id => document.getElementById(id);
 const form = document.querySelector("form");
 const tabs = document.querySelectorAll("[data-topic]");
 const feedback = byId("feedback");
-const restart = byId("restart");
 let topic;
 let index = 0;
+let series = [];
+const topicQueues = new Map();
+
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function drawSeries(key, count, previous = []) {
+  const bank = topics[key].items;
+  const queue = topicQueues.get(key) ?? shuffle(bank);
+  const drawn = queue.splice(0, count);
+  if (drawn.length < count) {
+    const remainder = shuffle(bank.filter(item => !drawn.includes(item)));
+    const remaining = [...remainder.filter(item => !previous.includes(item)), ...remainder.filter(item => previous.includes(item))];
+    drawn.push(...remaining.splice(0, count - drawn.length));
+    queue.push(...remaining, ...shuffle(drawn.filter(item => !remainder.includes(item))));
+  }
+  if (drawn.length > 1 && drawn.length === previous.length && drawn.every((item, i) => item === previous[i])) {
+    [drawn[0], drawn[1]] = [drawn[1], drawn[0]];
+  }
+  topicQueues.set(key, queue);
+  return drawn;
+}
+
+function acceptedAnswers(item) {
+  const [sentence, answers] = item;
+  return sentence.includes("___") ? [...answers, ...answers.map(answer => sentence.replace("___", answer))] : answers;
+}
+
+function prepareSeries() {
+  const activity = topics[topic];
+  const count = activity.items.length;
+  const select = byId("series-size");
+  select.replaceChildren(...[5, 10, 15, 20].filter(size => size < count).map(size => new Option(`${size} exercices`, size)), new Option(`Toute la banque · ${count} exercices`, count));
+  select.value = String(Math.min(5, count));
+  byId("start-series").textContent = "Lancer la série";
+  byId("title").textContent = activity.title;
+  byId("rule").innerHTML = lessons[topic];
+  byId("series-setup").hidden = false;
+  byId("activity-progress").hidden = true;
+  byId("progress").textContent = "";
+  form.hidden = true;
+}
+
+function startSeries() {
+  const count = Number(byId("series-size").value);
+  series = drawSeries(topic, count, series);
+  index = 0;
+  byId("series-setup").hidden = true;
+  byId("activity-progress").hidden = false;
+  render();
+  focusAnswer();
+}
 
 function normalize(answer) {
   return answer.toLowerCase().trim().replace(/[‘’]/g, "'").replace(/\s+/g, " ").replace(/[.!]+$/, "");
@@ -258,16 +431,17 @@ function show(message, result = "") {
 }
 function render() {
   const activity = topics[topic];
-  const item = activity.items[index];
+  const item = series[index];
   byId("title").textContent = activity.title;
   byId("rule").innerHTML = lessons[topic];
-  byId("progress").textContent = item ? `Exercice ${index + 1} sur ${activity.items.length}` : "Série terminée. Tu peux refaire la série ou choisir une autre activité.";
-  byId("activity-progress").max = activity.items.length;
+  byId("progress").textContent = item ? `Exercice ${index + 1} sur ${series.length}` : "Série terminée. Relance une série ou choisis une autre activité.";
+  byId("activity-progress").max = series.length;
   byId("activity-progress").value = index;
   form.hidden = !item;
-  restart.hidden = Boolean(item);
   if (!item) {
-    restart.focus();
+    byId("series-setup").hidden = false;
+    byId("start-series").textContent = "Lancer une nouvelle série";
+    byId("start-series").focus();
     return;
   }
   const [question, , , options, exerciseInstruction] = item;
@@ -298,7 +472,9 @@ function focusAnswer() {
 
 form.addEventListener("submit", event => {
   event.preventDefault();
-  const [, answers, hint, options] = topics[topic].items[index];
+  const item = series[index];
+  const [, , hint, options] = item;
+  const answers = acceptedAnswers(item);
   const answer = normalize(byId("answer").value);
   if (!answer) {
     show("Écris ou choisis une réponse pour la vérifier.", "retry");
@@ -309,13 +485,14 @@ form.addEventListener("submit", event => {
     show("Bien joué !", "correct");
     byId("next").hidden = false;
   } else {
+    byId("next").hidden = true;
     show(explainError(topic, answer, answers, hint, options), "retry");
     focusAnswer();
   }
 });
-byId("hint").onclick = () => show(topics[topic].items[index][2]);
+byId("hint").onclick = () => show(series[index][2]);
 byId("solution").onclick = () => {
-  show("Réponse possible : " + topics[topic].items[index][1][0]);
+  show("Réponse possible : " + series[index][1][0]);
   byId("next").hidden = false;
 };
 byId("field").addEventListener("input", () => {
@@ -327,19 +504,15 @@ byId("next").onclick = () => {
   render();
   if (!form.hidden) focusAnswer();
 };
-restart.onclick = () => {
-  index = 0;
-  render();
-  focusAnswer();
-};
+byId("start-series").onclick = startSeries;
 for (const tab of tabs) {
   tab.onclick = () => {
     topic = tab.dataset.topic;
-    index = 0;
+    series = [];
     byId("menu").hidden = true;
     byId("activity").hidden = false;
     document.querySelector("details").open = false;
-    render();
+    prepareSeries();
     byId("title").focus();
   };
 }
