@@ -89,6 +89,9 @@ footer{text-align:center;color:var(--muted);font-size:.86rem;padding:1.35rem 0}
 .series-setup .answer-row{align-items:center}
 #series-size{width:min(100%,17rem)}
 #start-series{background:var(--purple);color:white;border-color:var(--purple)}
+.be-negative{display:inline-block;white-space:nowrap}
+.rule-content .be-negative .verb{padding-right:0;border-radius:.25em 0 0 .25em}
+.rule-content .be-negative .negative{padding-left:0;border-radius:0 .25em .25em 0}
 </style>
 <main>
 <header>
@@ -318,7 +321,7 @@ const lessons = {
     <caption><span lang="en">To be</span> au présent</caption>
     <thead><tr><th rowspan="2" scope="col">Sujet</th><th colspan="2" scope="colgroup">Affirmation</th><th colspan="2" scope="colgroup">Négation</th></tr>
     <tr><th scope="col">Forme longue</th><th scope="col">Forme courte</th><th scope="col">Forme longue</th><th scope="col">Forme courte</th></tr></thead>
-    <tbody lang="en"><tr><th scope="row">I</th><td>I <mark class="verb">am</mark></td><td>I<mark class="verb">’m</mark></td><td>I <mark class="verb">am</mark> <mark class="negative">not</mark></td><td>I’m <mark class="negative">not</mark></td></tr><tr><th scope="row">You</th><td>You <mark class="verb">are</mark></td><td>You<mark class="verb">’re</mark></td><td>You <mark class="verb">are</mark> <mark class="negative">not</mark></td><td>You’re <mark class="negative">not</mark> / You are<mark class="negative">n’t</mark></td></tr><tr><th scope="row">He</th><td>He <mark class="verb">is</mark></td><td>He<mark class="verb">’s</mark></td><td>He <mark class="verb">is</mark> <mark class="negative">not</mark></td><td>He’s <mark class="negative">not</mark> / He is<mark class="negative">n’t</mark></td></tr><tr><th scope="row">She</th><td>She <mark class="verb">is</mark></td><td>She<mark class="verb">’s</mark></td><td>She <mark class="verb">is</mark> <mark class="negative">not</mark></td><td>She’s <mark class="negative">not</mark> / She is<mark class="negative">n’t</mark></td></tr><tr><th scope="row">It</th><td>It <mark class="verb">is</mark></td><td>It<mark class="verb">’s</mark></td><td>It <mark class="verb">is</mark> <mark class="negative">not</mark></td><td>It’s <mark class="negative">not</mark> / It is<mark class="negative">n’t</mark></td></tr><tr><th scope="row">We</th><td>We <mark class="verb">are</mark></td><td>We<mark class="verb">’re</mark></td><td>We <mark class="verb">are</mark> <mark class="negative">not</mark></td><td>We’re <mark class="negative">not</mark> / We are<mark class="negative">n’t</mark></td></tr><tr><th scope="row">They</th><td>They <mark class="verb">are</mark></td><td>They<mark class="verb">’re</mark></td><td>They <mark class="verb">are</mark> <mark class="negative">not</mark></td><td>They’re <mark class="negative">not</mark> / They are<mark class="negative">n’t</mark></td></tr></tbody></table></div>
+    <tbody lang="en"><tr><th scope="row">I</th><td>I <mark class="verb">am</mark></td><td><mark class="verb">I’m</mark></td><td>I <mark class="verb">am</mark> <mark class="negative">not</mark></td><td><mark class="verb">I’m</mark> <mark class="negative">not</mark></td></tr><tr><th scope="row">You</th><td>You <mark class="verb">are</mark></td><td><mark class="verb">You’re</mark></td><td>You <mark class="verb">are</mark> <mark class="negative">not</mark></td><td><mark class="verb">You’re</mark> <mark class="negative">not</mark> / You <span class="be-negative"><mark class="verb">are</mark><mark class="negative">n’t</mark></span></td></tr><tr><th scope="row">He</th><td>He <mark class="verb">is</mark></td><td><mark class="verb">He’s</mark></td><td>He <mark class="verb">is</mark> <mark class="negative">not</mark></td><td><mark class="verb">He’s</mark> <mark class="negative">not</mark> / He <span class="be-negative"><mark class="verb">is</mark><mark class="negative">n’t</mark></span></td></tr><tr><th scope="row">She</th><td>She <mark class="verb">is</mark></td><td><mark class="verb">She’s</mark></td><td>She <mark class="verb">is</mark> <mark class="negative">not</mark></td><td><mark class="verb">She’s</mark> <mark class="negative">not</mark> / She <span class="be-negative"><mark class="verb">is</mark><mark class="negative">n’t</mark></span></td></tr><tr><th scope="row">It</th><td>It <mark class="verb">is</mark></td><td><mark class="verb">It’s</mark></td><td>It <mark class="verb">is</mark> <mark class="negative">not</mark></td><td><mark class="verb">It’s</mark> <mark class="negative">not</mark> / It <span class="be-negative"><mark class="verb">is</mark><mark class="negative">n’t</mark></span></td></tr><tr><th scope="row">We</th><td>We <mark class="verb">are</mark></td><td><mark class="verb">We’re</mark></td><td>We <mark class="verb">are</mark> <mark class="negative">not</mark></td><td><mark class="verb">We’re</mark> <mark class="negative">not</mark> / We <span class="be-negative"><mark class="verb">are</mark><mark class="negative">n’t</mark></span></td></tr><tr><th scope="row">They</th><td>They <mark class="verb">are</mark></td><td><mark class="verb">They’re</mark></td><td>They <mark class="verb">are</mark> <mark class="negative">not</mark></td><td><mark class="verb">They’re</mark> <mark class="negative">not</mark> / They <span class="be-negative"><mark class="verb">are</mark><mark class="negative">n’t</mark></span></td></tr></tbody></table></div>
     <p>Avec <span lang="en">I</span>, la forme courte négative est <strong lang="en">I’m not</strong>.</p>
     <p lang="en"><mark class="subject">Pugsley</mark> <mark class="verb">is</mark> Wednesday’s cousin. → <mark class="subject">Pugsley</mark> <mark class="verb">is</mark> <mark class="negative">not</mark> Wednesday’s cousin.</p>`,
   pronouns: `<p>Le pronom personnel sujet remplace <strong>tout le groupe sujet</strong>.</p>
@@ -367,7 +370,14 @@ function drawSeries(key, count, previous = []) {
 
 function acceptedAnswers(item) {
   const [sentence, answers] = item;
-  return sentence.includes("___") ? [...answers, ...answers.map(answer => sentence.replace("___", answer))] : answers;
+  if (!sentence.includes("___")) return answers;
+
+  const complete = answers.map(answer => sentence.replace("___", answer));
+  const contractions = complete.map(phrase => phrase.replace(
+    /^(I) am |^(you|we|they) are |^(he|she|it) is /i,
+    (_, am, are, is) => am ? am + "’m " : are ? are + "’re " : is + "’s "
+  ));
+  return [...answers, ...new Set([...complete, ...contractions])];
 }
 
 function prepareSeries() {
